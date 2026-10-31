@@ -241,11 +241,17 @@ The ID adddresses configured in GrandOrgue are Base 10.
 
 The content of the LCD messages may be viewed with the 'l" command, and LCDs may be loaded with the 'L' command.
 
+GrandOrgue software emits the '_' character in place of the European alphabet 'å' symbol. The firmware substutes a conventional 'a' to assist legibility.
+
+The LCD backlights may be controlled sending MIDI Note On/Off commands to the button channel note 64
+
 ## Seven Segment, Six Digit LED Display
 
 <img src="TM1637SixDigit7Segment.avif" style="height: 220px; width:220px;"/>
 
 Some TM1637 LED Display modules ship with excessively large value filter capacitors on Data and Clock inputs. The capacitors not only prevent the seven segment display updates, but also disrupt I2C LCD Display and button shift register operation. If fitted, these filter capacitors need to be either removed or significantly reduced in value.
+
+The 7 Segment display may be turned on or off by sending MIDI Note On/Off commands to the button channel note 64.
 
 The 'l' Command also displays the status of the Seven Segment TM1637 LED display.
 
@@ -289,6 +295,9 @@ The first button (00) in the series acts as a shift key. When button 00 is held 
 
 When a button is held for longer than 4 seconds its MIDI note is set to auto repeat at 0.5 second intevals. Auto repeat may be useful for adjusting the metronome tempo.
 
+The power 'ON' indicator of the GrandOrgue 'Master Controls' panel may be configured with a mouse right click to send the power on status the the shift button (MIDI-note 0) LED. In this way it can be seen at a glance when the organ is ready to play.
+
+The button LEDs may be disabled or enabled as a group by sending MIDI NoteOn NoteOff command to the button channel note 64. A convenient way to configure this in GrandOrgue is to add additional events to the 'On' indicator of the 'Master Controls' panel.
 
 The status of the connected shift registers may be seen with the 'O' command.
 
@@ -306,8 +315,6 @@ SR 8   56   57   58   59   60   61   62   63
 
 i = input on, o = output on
 ```
-The power 'ON' indicator of the GrandOrgue 'Master Controls' panel may be configured with a mouse right click to send the power on status the the shift button (MIDI-note 0) LED. In this way it can be seen at a glance when the organ is ready to play.
-
 ### Profile
 
 The 'P' command displays the execution times in microseconds of different features in use. This is a development feature to ensure that the system is always responsive with no excessive time delays. Lower case 'p' displays executions times, upper case 'P' clears the recorded times to zero.

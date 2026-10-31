@@ -58,7 +58,24 @@ void setup() {
   char buf[80];
   sprintf(buf,"PC ???");
   SEG7.displayPChar(buf); // Display ??? until we get PC response
-  mlcd.Begin((char *)"PC/USB Comms ???"); // Search for and connected LCDs
+  sprintf(buf,"PC/USB Comms ???%s ",VERSION);
+  // 0123456789ABCDEF
+  // V1.0.2 19OCT2026
+
+  // 0123456789ABCDEF
+  // Oct 19 2026 __DATE__
+
+  buf[23]=__DATE__[4];
+  buf[24]=__DATE__[5];
+  buf[25]=__DATE__[0];
+  buf[26]=__DATE__[1];
+  buf[27]=__DATE__[2];
+  buf[28]=__DATE__[7];
+  buf[29]=__DATE__[8];
+  buf[30]=__DATE__[9];
+  buf[31]=__DATE__[10];
+  buf[32]=0;
+  mlcd.Begin(buf); // Search for and connected LCDs
   USBComposite.setProductId(0x0031);
   //USBComposite.setProductId(0x0003); // spoof DFU device
   USBComposite.setManufacturerString((const char *)"New Zealand");

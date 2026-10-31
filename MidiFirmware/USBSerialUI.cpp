@@ -212,7 +212,7 @@ void USBSerialUI::CommandCharDecode( char c )
           //while ( --i ) {
           //  if ( __FILE__[i - 1] == '/' ) break; // strip lengthy file path
           //}
-          sprintf ( buff , "%s %s %s\r\n","V1.0.2" , __DATE__, __TIME__);
+          sprintf ( buff , "%s %s %s\r\n",VERSION, __DATE__, __TIME__);
           CompositeSerial.write(buff);
           unsigned int text_start_address =(unsigned int )&__text_start__;
           sprintf(buff,"Start of text section: 0x%X\r\n\n", text_start_address);

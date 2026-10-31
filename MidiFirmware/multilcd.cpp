@@ -1,11 +1,14 @@
 #include <Wire.h>
 #include <USBComposite.h> // https://github.com/arpruss/USBComposite_stm32f1 Arduino version does not include Sysex support
+#include "mymidi.h"
 #include "multilcd.h"
 #include "pin.h"
 #include "LiquidCrystal_PCF8574RJ.h"
 #include "USBSerialUI.h"
 #include "TM1637.h"
+
 extern TM1637 SEG7; // 7 Segment display driver
+extern myMidi midi;
 
 LiquidCrystal_PCF8574 lcd(0x27);  // Address specified later
 
@@ -39,7 +42,7 @@ LiquidCrystal_PCF8574 lcd(0x27);  // Address specified later
         {
           strncpy ( buff,mesg , LCD_SIZE );
         } else {
-          sprintf(buff,"VirtualPipeOrgani2cAddr=%2d  0x%02X",i2cAddr,i2cAddr );
+          sprintf(buff,"VirtualPipeOrganCh%d,%d Id%2d,0x%02X",1+midi.getKeyboardChannel(),1+midi.getButtonChannel(),i2cAddr,i2cAddr );
         }
         buff[ LCD_SIZE ] = 0;
         Write( i2cAddr,buff);
@@ -65,11 +68,6 @@ int MultiLCD::Write(uint8_t lcd_address, char *buffer )
         char line1[20];
         strncpy (line0,buffer,17);
         line0[16]=0;
-        if ( line0[3]=='e' ) {
-          if ( line0[4]=='_' ) {
-            line0[4] = 'a' | 0x80;
-          }
-        }
         strncpy (line1,buffer+16,17);
         line1[16]=0;
         // Write changes to lcd line 0
@@ -112,8 +110,6 @@ int MultiLCD::Write(uint8_t lcd_address, char *buffer )
       }
   }
   saveDisplayText( lcd_address, buffer );
-  //strncpy( &lcdData[lcd_index].dmesg[0] , buffer , LCD_SIZE ); // Record for print method
-  //lcdData[lcd_index].i2cAddr=lcd_address;
   return error;
 }
 void MultiLCD::saveDisplayText( int lcd_address , char *text )
@@ -122,6 +118,12 @@ void MultiLCD::saveDisplayText( int lcd_address , char *text )
   strncpy( &lcdData[lcd_index].dmesg[0] , text , LCD_SIZE ); // Record for print method
   lcdData[lcd_index].i2cAddr=lcd_address;
 }
+
+char * MultiLCD::getDisplayText ( int lcd_address ) {
+  int lcd_index = getLCDIndex( lcd_address );
+  return( lcdData[lcd_index].dmesg );
+}
+
 
   // Return non-zero if i2c bus has slow rise time eg No pullup resistors
   int MultiLCD::I2cCheck( void ) {

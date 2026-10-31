@@ -20,10 +20,16 @@ void myMidi::handleNoteOff(unsigned int channel, unsigned int note, unsigned int
 }
 
 void myMidi::handleNoteOn( unsigned int channel, unsigned int note, unsigned int velocity ) {
-      //led.on(); // Turn on LED briefly to indicate USB input
-      // CompositeSerial.write("myMidiOn\r\n");
+      if ( ( channel == CRESCENDO_CHANNEL ) && ( note >= CRESCENDO_A ) && ( note <= CRESCENDO_D ) ) {
+        char bank = 'A'+ note - CRESCENDO_A;
+        int lcd_address = 0x3e;
+        setCrescendoBank( bank ); // save for other bank updates
+        char buf[80];
+        strncpy(buf,mlcd.getDisplayText(lcd_address),33);
+        buf[20] = bank;
+        mlcd.Write(lcd_address,buf);
+      }
       SUI.handleNoteOn( channel, note, velocity );
-      //led.off();
 }
 
 void myMidi::handleControlChange( unsigned int channel, unsigned int controller, unsigned int velocity ) {
@@ -114,12 +120,27 @@ void myMidi::handleSysExEnd(void) {
              }
            }
         }
+        if ( sysexBuf[sysexIndex + i - 3 ]=='_' ) {
+          sysexBuf[sysexIndex + i - 3 ]='a' | 0x80; // Crude substitution for special european 'a'
+        }
       }
       if ( lcd_address == midi.getKeyboardChannel()+1 ) { // Unlike midi channels Sysex does not have a display offset of 1
           SEG7.displayPChar( sysexBuf + sysexIndex );         
           mlcd.saveDisplayText( lcd_address,sysexBuf + sysexIndex );
       } else {
-          //MultiLCD mlcd();
+          i=0;
+          // Add optional fixed text to sysex text
+          while ( ovrd_sysex_text[i] != NULL ) {
+            if ( lcd_address == ovrd_sysex_text[i][0] ) {
+              int j = 1;
+              while ( ovrd_sysex_text[i][j] ) {
+                sysexBuf[sysexIndex + j - 1 ] = ovrd_sysex_text[i][j++];
+              }
+              if( i == 1 )
+                sysexBuf[sysexIndex + 20 ] = crescendoBank;
+            }
+            i++;
+          }
           mlcd.Write(lcd_address, sysexBuf + sysexIndex );
       }
       if ( SUI.Cfg.Bits.hasEventLog ) {

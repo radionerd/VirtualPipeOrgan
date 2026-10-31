@@ -54,40 +54,7 @@ uint32_t ButtonScan::ScanSR(uint32_t *sr_input_list,uint32_t*sr_outputs ) {
 	  pinMode(PB11,OUTPUT); // Clock
 	  pinMode(PB7,OUTPUT); // Data out
 
-	  if ( active_inputs == 0 ) { // Commented out for DEBUG
-	    // Detect if any buttons have become active
-	    *PB07_BB = 1;
-	    ShiftRegN8ClockBB(NUM_SHIFT_REGS); // Set all shift reg outputs to 1
-      *PB11_BB = 0;
-      *PB11_BB = 1;
-	    active_inputs = *PB12_BB;
-	  }
-	  if ( active_inputs ) {
-	    // Detect which buttons are active
-	    active_inputs = 0;
-	    *PB07_BB = 0;
-	    ShiftRegN8ClockBB(NUM_SHIFT_REGS); // Clear all shift reg outputs to zero
-	    *PB07_BB = 1; // Move a single 1 along all shift reg outputs recording active buttons
-	    *PB11_BB = 0; // Output one clock pulse
-	    *PB11_BB = 1;
-	    *PB07_BB = 0;
-	    for ( int index = 0; index < NUM_SHIFT_REG_OUTPUTS;index++) {
-        *PB11_BB = 0;
-	      if ( *PB12_BB != 0 ) {
-		      unsigned long time = micros();
-		      while ( (micros() < time+4 ) && *PB12_BB ); // fall time delay to discharge line capacitance if previous input was active
-          time = micros();
-          while ( micros() < time+2 ); // fall time delay to discharge line capacitance if previous input was active
-		      if ( *PB12_BB != 0 ) {
-		        sr_input_list[active_inputs++] = index; // record button number
-		      }
-	      }
-	      *PB11_BB = 1; // Early rising clock to allow propogation delay to/from far away shift registers        
-	      *PB11_BB = 1; // Early rising clock to allow propogation delay to/from far away shift registers
-	    }
-	  }
-
-    if ( getLED( PWR_ON_INDEX ) == 0 ) { // Inhibit button LEDs when organ shutdown
+    if ( getLED( PWR_ON_INDEX ) == 0 ) { // Inhibit buttons & LEDs when organ shutdown
       *PB07_BB = 0;
       pinMode(PB12,INPUT_PULLDOWN); // data in
       pinMode(PB11,OUTPUT); // Clock
@@ -95,31 +62,67 @@ uint32_t ButtonScan::ScanSR(uint32_t *sr_input_list,uint32_t*sr_outputs ) {
       ShiftRegN8ClockBB(NUM_SHIFT_REGS); // Set all shift reg outputs to 0 
       *PB07_BB = 0;
       *PB07_BB = 1;
+      active_inputs = 0;
     } else {
-      // Experiment with backlighting for dark buttons
-      if ( SUI.Cfg.Bits.hasButtonLEDMode & SUI.BUTTON_LED_BACKLIT ) {
-        unsigned long time_now = micros();
-        *PB07_BB = 1; // Light all buttons for 500us
-        for ( int index = 1; index <= NUM_SHIFT_REG_OUTPUTS;index++) {
-          *PB11_BB = 0;
-          *PB11_BB = 1;
-        }
-        while ( ( micros() - time_now ) < 500 );
-      }
-  	  // Load output LEDs
-      if ( SUI.Cfg.Bits.hasButtonLEDMode & SUI.BUTTON_LED_INVERT ) {
-  	   for ( int index = 1; index <= NUM_SHIFT_REG_OUTPUTS;index++) {
-  	    *PB07_BB = sr_outputs[NUM_SHIFT_REG_OUTPUTS-index]^1;
-  	    *PB11_BB = 0;
-  	    *PB11_BB = 1;
-  	   }
-  	  } else {
-       for ( int index = 1; index <= NUM_SHIFT_REG_OUTPUTS;index++) {
-        *PB07_BB = sr_outputs[NUM_SHIFT_REG_OUTPUTS-index]^0;
+      if ( active_inputs == 0 ) { // Commented out for DEBUG
+        // Detect if any buttons have become active
+        *PB07_BB = 1;
+        ShiftRegN8ClockBB(NUM_SHIFT_REGS); // Set all shift reg outputs to 1
         *PB11_BB = 0;
         *PB11_BB = 1;
-       }
-  	  }
+        active_inputs = *PB12_BB;
+      }
+      if ( active_inputs ) {
+        // Detect which buttons are active
+        active_inputs = 0;
+        *PB07_BB = 0;
+        ShiftRegN8ClockBB(NUM_SHIFT_REGS); // Clear all shift reg outputs to zero
+        *PB07_BB = 1; // Move a single 1 along all shift reg outputs recording active buttons
+        *PB11_BB = 0; // Output one clock pulse
+        *PB11_BB = 1;
+        *PB07_BB = 0;
+        for ( int index = 0; index < NUM_SHIFT_REG_OUTPUTS;index++) {
+          *PB11_BB = 0;
+          if ( *PB12_BB != 0 ) {
+    	      unsigned long time = micros();
+    	      while ( (micros() < time+4 ) && *PB12_BB ); // fall time delay to discharge line capacitance if previous input was active
+            time = micros();
+            while ( micros() < time+2 ); // fall time delay to discharge line capacitance if previous input was active
+    	      if ( *PB12_BB != 0 ) {
+    	        sr_input_list[active_inputs++] = index; // record button number
+    	      }
+          }
+          *PB11_BB = 1; // Early rising clock to allow propogation delay to/from far away shift registers        
+          *PB11_BB = 1; // Early rising clock to allow propogation delay to/from far away shift registers
+        }
+      }
+    
+      {
+        // Experiment with backlighting for dark buttons
+        if ( SUI.Cfg.Bits.hasButtonLEDMode & SUI.BUTTON_LED_BACKLIT ) {
+          unsigned long time_now = micros();
+          *PB07_BB = 1; // Light all buttons for 500us
+          for ( int index = 1; index <= NUM_SHIFT_REG_OUTPUTS;index++) {
+            *PB11_BB = 0;
+            *PB11_BB = 1;
+          }
+          while ( ( micros() - time_now ) < 500 );
+        }
+    	  // Load output LEDs
+        if ( SUI.Cfg.Bits.hasButtonLEDMode & SUI.BUTTON_LED_INVERT ) {
+    	   for ( int index = 1; index <= NUM_SHIFT_REG_OUTPUTS;index++) {
+    	    *PB07_BB = sr_outputs[NUM_SHIFT_REG_OUTPUTS-index]^1;
+    	    *PB11_BB = 0;
+    	    *PB11_BB = 1;
+    	   }
+    	  } else {
+         for ( int index = 1; index <= NUM_SHIFT_REG_OUTPUTS;index++) {
+          *PB07_BB = sr_outputs[NUM_SHIFT_REG_OUTPUTS-index]^0;
+          *PB11_BB = 0;
+          *PB11_BB = 1;
+         }
+    	  }
+      }
     }
 	  *PB07_BB = 1; // Tidy up for scope monitoring
 	  return active_inputs;
@@ -235,14 +238,14 @@ void ButtonScan::Print(void) {
 }
 
 void ButtonScan::setLED(int output, int value ) {
-  if ( output < NUM_SHIFT_REG_OUTPUTS )
+  if ( output <= NUM_SHIFT_REG_OUTPUTS )
   {
     sr_outputs[output] = value;
   }
 }
 
 int ButtonScan::getLED(int output ) {
-  if ( output < NUM_SHIFT_REG_OUTPUTS )
+  if ( output <= NUM_SHIFT_REG_OUTPUTS )
   {
     return sr_outputs[output];
   } else {

@@ -8,6 +8,8 @@ extern "C" {
 
 #include "pin.h"
 
+const char VERSION[] = "V1.0.3" ;
+
 const char ANSI_CLEAR[] = "\x1B[2J";
 const char ANSI_ERASE_DOWN[] = "\x1B[J";
 const char ANSI_CLR_EOL[] = "\x1B[0K";
@@ -20,8 +22,6 @@ const char ANSI_HOME[] = "97";
 const char ANSI_PAGE_UP[] = "98";
 const char ANSI_PAGE_DOWN[] = "99";
 const char ANSI_END[] = "100";
-
-const int PWR_ON_INDEX = 63; // Configured using power on indicator lamp in GrandOrgue Master Control with additional send events
 
 class USBSerialUI {
     unsigned long AppOnlineTime=0;

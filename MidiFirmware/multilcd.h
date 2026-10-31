@@ -22,6 +22,7 @@ class MultiLCD {
   void Test(void);
   void Print( void ) ;
   void saveDisplayText( int lcd_address, char *buff);
+  char * getDisplayText ( int lcd_address );
   int Write(uint8_t lcd_address, char *buff ) ;
   void setBacklight( int backlight );
 };

@@ -13,6 +13,8 @@ extern "C" {
 const int NUM_SHIFT_REGS = 8;
 const int SHIFT_REG_SIZE = 8;
 const int NUM_SHIFT_REG_OUTPUTS = NUM_SHIFT_REGS * SHIFT_REG_SIZE;
+const int PWR_ON_INDEX = NUM_SHIFT_REG_OUTPUTS; // Configured using power on indicator lamp in GrandOrgue Master Control with additional send events
+
 
 class ButtonScan {
 private:

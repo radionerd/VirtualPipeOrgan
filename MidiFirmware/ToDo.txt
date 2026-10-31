@@ -4,18 +4,59 @@ Done ✓
   Extend configuration beyond 16 bits for volatile controls eg logging, scope monitor
   Clean up commented out code
   
-  Add Flash configured 16x2 line text overlays
-  Add standby feature to turn off LCD backlights & illuminated buttons
-  Fix some A-J commands showing odd characters RPi OS
-  Work around LCD displaying Bure_ instead of Burea
+✓ Add 16x2 line text overlays
+✓ Display Interpreted ABCD bank select buttons for Crescendo for Ch12 buttons 74-77 ( shifted setter xx0-xx3 )
+✓ Add standby feature to turn off LCD backlights & illuminated buttons
+✓ Fix some A-J commands showing odd characters RPi OS
+✓  Work around LCD displaying Bure_ instead of Burea
 
   Simple multi display example
   Submit lcd pull request if possible
 
-  Update Readme / User Manual
+✓ Update Readme / User Manual
   Check all menus & print screens are up to date
   
-  Build with makefile?
+  Build with makefile or move to Platformio
   Enhancement - Chord display
   Kicad All Schematic
 
+
+16x2 Line Displays
+------------------
+
+*** Power Up USB Init ****
+0123456789ABCDEF
+PC/USB Comms ???
+V1.0.2 19Oct2026                                                     
+
+*** Power Up USB OK ****
+0123456789ABCDEF
+VirtualPipeOrgan
+Ch4,12 Id37,0x25
+
+
+
+*** Metronome ***
+0123456789ABCDEF
+   Metronome
+xx BPB xxx Tempo
+
+*** Preset Bank Selection ***
+0123456789ABCDEF
+Sel CrGePeChGrSw
+Bnk A A A A A A
+
+*** Organ Name ***
+0123456789ABCDEF
+................
+................
+
+*** Chord Display ***
+0123456789ABCDEF
+CcDdEFfGgAaBCcDd
+C Major7
+
+*** MIDI Play/Record ***
+0123456789ABCDEF
+??
+--/--/--
