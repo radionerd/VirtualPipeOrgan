@@ -1,0 +1,43 @@
+ 1. Build prototype
+✓1a Buy piano wire
+✓1b.Buy M10 Nuts, Washers, threaded rod
+✓2. Investigate springs - piano wire
+x2a Investigate bicycle innner tube return springs
+ 3. Design & manufacture reed switch mounting boards
+      Need four pcbs, eight reed switches each
+      Divisible at each position of 1, 4, 5 with jumper connectors
+      Daisy chain using DuPont style connectors:
+        Eight input connections paralleled along full length
+        Four Output connections which move down by one at each new connector 
+      Horizontal reeds 0.8" pitch
+      M3 Tap (2.5mm) Mounting holes between and below adjacent pedals
+      Magnets mounted in centred vertical slot ad to end of pedal
+      Think about effect of curvature on PCB dimentions and mounting holes
+        Mounting holes may be exact, but at appropriate angle
+        
+ 3a.Add mounting holes for reed switch boards
+ 4.✓Add tie bar holes on pedals, front and rear panels
+ 5.✓Extend slots for pedal travel
+ 6.✓Add slots to rear board for pedal mounting
+ 7. Add pedal securing board with mounting holes/slots
+ 8.xConsider hand construction drawing option
+ 9. Add shapes for sharp keys
+10. Add radius for sharp position marks on pedals radius 8'6" = 2,590.8 mm
+11. Consider radiating pedal board
+12. Consider concave radiating pedal board
+13.✓Check router bit radii
+      assorted up to 9.3mm radius
+14.✓Check magnet and end switch alignment choices and oparating distance
+      Horizontal side mount will be fine, allow for adjusting sensitivity on wire ended reeds.
+        adjust from contact to 5mm or so distance, horiz magnet to operate at mid vertical reed position.
+15. Put text on different layer from cutting lines
+16. Add colour text parameter
+17. Add line thickness parameter
+18. Check kwila availability without ribs
+19. Consider revamp scan software for long settling time for each output line
+
+Ideas
+1.xUse a yaml file to configure drawing program
+2.xOptions to draw straight, straight concave, radiating concave all with piecewise round toeboard
+3. Check the look and feel of 32 notes in 1020mm width ie 27mm per note
+
